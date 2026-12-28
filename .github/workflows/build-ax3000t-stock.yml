@@ -32,7 +32,15 @@ jobs:
           echo 'src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git^d7933a0dec4007e09f1f0db4e902c3088c889ed7' > feeds.conf
           echo 'src-git passwall2 https://github.com/Openwrt-Passwall/openwrt-passwall2.git^2be9b99f68e5f749c80847e3bbc06e95a6826b24' >> feeds.conf
           cat feeds.conf.default >> feeds.conf
-          ./scripts/feeds update -a && ./scripts/feeds install -a
+          ./scripts/feeds update -a
+          # xray-core 26.12.22 requires Go >= 1.27; OpenWrt 25.12 ships Go 1.26.
+          # Replace golang with the official openwrt/packages master version (Go 1.27, pinned).
+          git clone --filter=blob:none --sparse https://github.com/openwrt/packages /tmp/openwrt-packages
+          git -C /tmp/openwrt-packages checkout c003b32df9bd8b07305c74d234fab8ff9dad65a8
+          git -C /tmp/openwrt-packages sparse-checkout set lang/golang
+          rm -rf feeds/packages/lang/golang
+          cp -r /tmp/openwrt-packages/lang/golang feeds/packages/lang/golang
+          ./scripts/feeds install -a
 
       - name: Configure AX3000T stock layout and packages
         run: |
